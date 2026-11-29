@@ -25,6 +25,7 @@ def parse_args():
     p.add_argument("--batch-size", type=int, default=1)
     p.add_argument("--num-workers", type=int, default=2)
     p.add_argument("--save-csv", default=None, help="结果保存路径（默认与 checkpoint 同名 _eval.csv）")
+    p.add_argument("--save-confusion", default=None, help="可选：导出测试集混淆矩阵的 CSV 路径")
     p.add_argument("--tta", action="store_true", default=False,
                    help="测试时增强：原图/水平翻转/旋转90/旋转270 四次预测取平均（推理约 4 倍耗时）")
     return p.parse_args()
@@ -92,6 +93,11 @@ def main():
             w.writerow([f"P_{name}", f"{result['per_class_Precision'][i]:.4f}"])
             w.writerow([f"R_{name}", f"{result['per_class_Recall'][i]:.4f}"])
     print(f"\n[OK] 结果已保存: {csv_path}")
+    if args.save_confusion:
+        with open(args.save_confusion, "w", newline="", encoding="utf-8") as f:
+            f.write(f"rows=true class 1-{meter.n}, cols=pred class 1-{meter.n}\n")
+            csv.writer(f).writerows(meter.conf.tolist())
+        print(f"[OK] 混淆矩阵已保存: {args.save_confusion}")
 
 
 if __name__ == "__main__":
