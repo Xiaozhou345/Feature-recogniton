@@ -116,12 +116,12 @@ Datasheet 正文给出的标签体系为：0 = no-data（应忽略），1 = back
 | batch size | 1 |
 | 输入尺寸 | 512×512（由 1024 离线重采样，全组同步，报告注明） |
 | 短训 | 8 epoch，`--patience 99` 关闭早停，用于 12 组超参排序 |
-| 正式训练 | 上限 20 epoch + patience=5 早停 |
+| 正式训练 | 上限 30 epoch + patience=8 早停（v2 协议：末段解冻 + 双学习率 + 训练集增强） |
 | 模型选择 | val mIoU 最高者保存为最优权重 |
 | 最终指标 | 独立测试集 mIoU（主）、PA、逐类 IoU / Precision / Recall |
 | 忽略类别 | 标签 0（含清洗后的原标签 8） |
 | 基线超参 | lr=1e-4、AdamW、DiceLoss、ReLU6 |
-| 预训练 | 三模型统一 torchvision ImageNet 预训练骨干，禁用旧项目权重 |
+| 预训练 | 三模型统一 paddle.vision ImageNet 预训练骨干，禁用旧项目权重 |
 
 协议与计划存在两处需要注明的差异：计划原写「短训固定 10 epoch、不启用早停」，但 `train.py` 的 `--patience` 默认 6 且无条件生效，短训最早第 7 轮即停止，故短训须显式传 `--patience 99`；`ReduceLROnPlateau(patience=3, factor=0.5)` 会在短训中自适应降低学习率，干扰「比较初始 lr」的目的，建议 E 增加开关在短训阶段关闭。评分条款中「≥10 次尝试」指 **12 组调参实验**，不是 10 个 epoch。
 
